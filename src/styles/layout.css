@@ -1,0 +1,347 @@
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: max(28px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* las cintas de los papeles pueden asomar por los costados: que nunca generen scroll horizontal */
+#contenido {
+  overflow-x: clip;
+}
+
+/* ============ Navbar ============ */
+/* Arriba de todo la barra está integrada al fondo (sin caja). Al bajar se vuelve una píldora de vidrio. */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 12px clamp(12px, 3vw, 24px) 0;
+  pointer-events: none; /* el espacio vacío a los costados no bloquea clics */
+}
+
+.nav__bar {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: 8px 10px 8px 24px;
+  border-radius: 999px;
+  pointer-events: auto;
+  background-color: transparent;
+  -webkit-backdrop-filter: blur(0px) saturate(1);
+  backdrop-filter: blur(0px) saturate(1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0), 0 0 0 rgba(0, 0, 0, 0);
+  transition: background-color 0.5s ease, box-shadow 0.5s ease, backdrop-filter 0.5s ease,
+    -webkit-backdrop-filter 0.5s ease;
+}
+
+/* brillo diagonal y borde de luz: aparecen junto con el vidrio */
+.nav__bar::before,
+.nav__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.nav__bar::before {
+  z-index: -1;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 66%, rgba(255, 255, 255, 0.12) 100%);
+  mix-blend-mode: soft-light;
+}
+
+.nav__bar::after {
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.38));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* con scroll, o con el menú móvil abierto, la barra se ve como píldora */
+.nav--scrolled .nav__bar,
+.nav--open .nav__bar {
+  background-color: rgba(8, 18, 16, 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.3), 0 22px 44px -14px rgba(0, 0, 0, 0.5);
+}
+
+.nav--scrolled .nav__bar::before,
+.nav--scrolled .nav__bar::after,
+.nav--open .nav__bar::before,
+.nav--open .nav__bar::after {
+  opacity: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav--scrolled .nav__bar,
+  .nav--open .nav__bar {
+    background-color: rgba(8, 18, 16, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__bar,
+  .nav__bar::before,
+  .nav__bar::after {
+    transition: none;
+  }
+}
+
+.nav__brand {
+  display: block;
+  flex: none;
+  line-height: 0;
+}
+
+.nav__brand img {
+  width: auto;
+  height: 40px;
+}
+
+@media (min-width: 640px) {
+  .nav__brand img {
+    height: 46px;
+  }
+}
+
+.nav__toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.nav__toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* menú móvil: panel desplegable */
+.nav__links {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 26px;
+  background: #06110e;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.8);
+}
+
+.nav--open .nav__links {
+  display: flex;
+}
+
+.nav__link {
+  padding: 0.85em 1.1em;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.nav__link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav__link.active {
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.nav__cta {
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .nav__toggle {
+    display: none;
+  }
+
+  .nav__links {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .nav__link {
+    padding: 0.55em 1em;
+    font-size: 0.95rem;
+  }
+
+  .nav__cta {
+    margin: 0 0 0 8px;
+  }
+}
+
+/* ============ Footer ============ */
+.footer {
+  margin-top: 40px;
+  padding-top: 56px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+}
+
+.footer__grid {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 760px) {
+  .footer__grid {
+    grid-template-columns: 1.4fr 0.8fr 1.3fr;
+    gap: 48px;
+  }
+}
+
+.footer__brand img {
+  width: auto;
+  height: 64px;
+  margin-bottom: 16px;
+}
+
+.footer__brand p {
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.footer__title {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.footer__col a,
+.footer__loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.footer__col a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.footer__col svg {
+  flex: none;
+  color: var(--lime);
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+  padding-block: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.footer__admin {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.footer__admin:hover {
+  color: #fff;
+}
+
+/* ============ Botón flotante de WhatsApp ============ */
+.fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, #0f7d44, #0a6b38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 30px -8px rgba(10, 107, 56, 0.9);
+  transition: translate 0.2s ease;
+}
+
+.fab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(15, 125, 68, 0.8);
+  animation: fab-ping 2.8s ease-out infinite;
+}
+
+.fab:hover {
+  translate: 0 -3px;
+}
+
+@keyframes fab-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
