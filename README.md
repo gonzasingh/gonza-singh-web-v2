@@ -63,6 +63,10 @@ Sin las variables de Firebase el sitio **funciona igual**: el formulario avisa q
 3. En *Environment Variables* cargá las mismas variables `VITE_FIREBASE_*` y `VITE_ADMIN_EMAIL`.
 4. *Deploy*. El archivo `vercel.json` hace que las rutas (`/servicios`, `/admin`…) funcionen al recargar la página.
 
+## Publicar en GitHub Pages
+
+El workflow de GitHub Actions compila y publica el sitio automáticamente al subir cambios a `main`. En el repositorio, entrá a **Settings → Pages** y elegí **GitHub Actions** como fuente de publicación. La compilación configura la ruta `/gonza-singh-web-v2/` que necesita GitHub Pages; Vercel y el servidor local siguen usando la raíz.
+
 ## Cómo editar el contenido
 
 Todo el contenido está en `src/data/`:
